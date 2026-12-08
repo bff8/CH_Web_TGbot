@@ -1,0 +1,2 @@
+token=ВАШ_ТОКЕН_ОТ_BOTFATHER
+db=Host=127.0.0.1;Port=2486;Database=homework_bot;Username=postgres;Password=ВАШ_ПАРОЛЬ
