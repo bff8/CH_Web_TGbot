@@ -52,17 +52,17 @@ public class Bot
 
     private void HandleUpdate(Update update)
     {
-        if (update.Message != null && update.Message.Text != null)
+        if (update.Message != null && update.Message.Text != null) //соо
         {
             HandleMessage(update.Message);
         }
-        else if (update.CallbackQuery != null)
+        else if (update.CallbackQuery != null) //кнопки
         {
             HandleCallback(update.CallbackQuery);
         }
     }
 
-    private void HandleMessage(Message message)
+    private void HandleMessage(Message message) //соо
     {
         var chatId = message.Chat.Id;
         var user = message.From!;
@@ -72,7 +72,7 @@ public class Bot
         if (command == "/start")
         {
             _database.GetUserId(user.Id, user.FirstName);
-            _bot.SendMessage(chatId, "Привет! Я бот для прохождения тестов.\nВыберите действие:", replyMarkup: MainMenu())
+            _bot.SendMessage(chatId, "Привет! Я бот для прохождения тестов\nВыберите действие:", replyMarkup: MainMenu())
                 .GetAwaiter().GetResult();
         }
         else if (command == "/help")
@@ -94,7 +94,7 @@ public class Bot
         }
     }
 
-    private void HandleCallback(CallbackQuery query)
+    private void HandleCallback(CallbackQuery query) //кнопки
     {
         var chatId = query.Message!.Chat.Id;
         var data = query.Data ?? "";
@@ -180,7 +180,7 @@ public class Bot
         }
     }
 
-    private void Answer(CallbackQuery query, long chatId, string data)
+    private void Answer(CallbackQuery query, long chatId, string data) //обработка ответа
     {
         if (!_sessions.ContainsKey(chatId))
         {

@@ -1,4 +1,4 @@
-namespace LabHomework;
+namespace LabHomework; //кфг для настройки 
 
 public static class Config
 {
