@@ -122,6 +122,10 @@ public class Bot
             _bot.AnswerCallbackQuery(query.Id).GetAwaiter().GetResult();
             StartTest(chatId, query.From.Id, query.From.FirstName, tests[index]);
         }
+        else if (data.StartsWith("ans:"))
+        {
+            Answer(query, chatId, data);
+        }
         else
         {
             _bot.AnswerCallbackQuery(query.Id).GetAwaiter().GetResult();
@@ -149,7 +153,7 @@ public class Bot
         SendQuestion(chatId, _sessions[chatId]);
     }
 
-    private void SendQuestion(long chatId, Session session)
+    private void SendQuestion(long chatId, Session session, int messageId = 0)
     {
         var question = session.Questions[session.Index];
         var buttons = new List<InlineKeyboardButton[]>();
@@ -164,8 +168,60 @@ public class Bot
         var text = "Тест: " + session.TestName +
                    "\nВопрос " + (session.Index + 1) + " из " + session.Questions.Count +
                    "\n\n" + question.Text;
+        var keyboard = new InlineKeyboardMarkup(buttons);
 
-        _bot.SendMessage(chatId, text, replyMarkup: new InlineKeyboardMarkup(buttons)).GetAwaiter().GetResult();
+        if (messageId == 0)
+        {
+            _bot.SendMessage(chatId, text, replyMarkup: keyboard).GetAwaiter().GetResult();
+        }
+        else
+        {
+            _bot.EditMessageText(chatId, messageId, text, replyMarkup: keyboard).GetAwaiter().GetResult();
+        }
+    }
+
+    private void Answer(CallbackQuery query, long chatId, string data)
+    {
+        if (!_sessions.ContainsKey(chatId))
+        {
+            _bot.AnswerCallbackQuery(query.Id, "Сначала выберите тест").GetAwaiter().GetResult();
+            return;
+        }
+
+        var session = _sessions[chatId];
+        var parts = data.Split(':');
+        var questionId = int.Parse(parts[1]);
+        var option = int.Parse(parts[2]);
+        var question = session.Questions[session.Index];
+
+        if (question.Id != questionId)
+        {
+            _bot.AnswerCallbackQuery(query.Id, "Этот вопрос уже пройден").GetAwaiter().GetResult();
+            return;
+        }
+
+        if (option == question.Correct)
+        {
+            session.Correct++;
+        }
+
+        session.Index++;
+        _bot.AnswerCallbackQuery(query.Id).GetAwaiter().GetResult();
+
+        if (session.Index < session.Questions.Count)
+        {
+            SendQuestion(chatId, session, query.Message!.Id);
+        }
+        else
+        {
+            _database.AddResult(session.UserId, session.TestName, session.Correct, session.Questions.Count);
+            _sessions.Remove(chatId);
+            var percent = session.Correct * 100 / session.Questions.Count;
+            var text = "Тест завершён.\nПравильных ответов: " + session.Correct + " из " +
+                       session.Questions.Count + " (" + percent + "%)";
+            _bot.EditMessageText(chatId, query.Message!.Id, text, replyMarkup: ResultMenu())
+                .GetAwaiter().GetResult();
+        }
     }
 
     private void ShowTests(long chatId)
@@ -199,6 +255,18 @@ public class Bot
             {
                 InlineKeyboardButton.WithCallbackData("Тесты", "tests"),
                 InlineKeyboardButton.WithCallbackData("История", "history")
+            }
+        });
+    }
+
+    private InlineKeyboardMarkup ResultMenu()
+    {
+        return new InlineKeyboardMarkup(new[]
+        {
+            new[]
+            {
+                InlineKeyboardButton.WithCallbackData("Список тестов", "tests"),
+                InlineKeyboardButton.WithCallbackData("Результаты", "history")
             }
         });
     }
