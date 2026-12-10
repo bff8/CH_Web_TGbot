@@ -89,9 +89,15 @@ public class Database
             for (var i = 0; i < test.Items.Length; i++)
             {
                 var item = test.Items[i];
-                var position = i % 4 + 1;
-                var options = new List<string>(item.Wrong);
-                options.Insert(position - 1, item.Correct);
+                var options = new List<string>(item.Wrong) { item.Correct };
+
+                for (var j = options.Count - 1; j > 0; j--)
+                {
+                    var k = Random.Shared.Next(j + 1);
+                    (options[j], options[k]) = (options[k], options[j]);
+                }
+
+                var position = options.IndexOf(item.Correct) + 1;
 
                 using var command = new NpgsqlCommand(
                     "INSERT INTO questions (test_name, text, option1, option2, option3, option4, correct_option) " +
