@@ -90,12 +90,7 @@ public class Database
             {
                 var item = test.Items[i];
                 var options = new List<string>(item.Wrong) { item.Correct };
-
-                for (var j = options.Count - 1; j > 0; j--)
-                {
-                    var k = Random.Shared.Next(j + 1);
-                    (options[j], options[k]) = (options[k], options[j]);
-                }
+                options = options.OrderBy(_ => Random.Shared.Next()).ToList();
 
                 var position = options.IndexOf(item.Correct) + 1;
 
