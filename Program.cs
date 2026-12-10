@@ -1,14 +1,28 @@
 using LabHomework;
 
-var config = Config.Read(Path.Combine(AppContext.BaseDirectory, "config.txt"));
+var config = Config.Read(Path.Combine(AppContext.BaseDirectory, ".env"));
 if (config == null)
 {
-    Console.WriteLine("Не найден config.txt. Скопируйте config.example.txt в config.txt и заполните.");
+    config = Config.Read(Path.Combine(AppContext.BaseDirectory, "config.txt"));
+}
+
+if (config == null)
+{
+    Console.WriteLine("Не найден .env. Скопируйте .env.example в .env и заполните.");
     return;
 }
 
-var database = new Database(config["db"]);
+var token = config.GetValueOrDefault("TELEGRAM_BOT_TOKEN") ?? config.GetValueOrDefault("token");
+var db = config.GetValueOrDefault("DATABASE_CONNECTION") ?? config.GetValueOrDefault("db");
+
+if (token == null || db == null)
+{
+    Console.WriteLine("В .env нет TELEGRAM_BOT_TOKEN или DATABASE_CONNECTION.");
+    return;
+}
+
+var database = new Database(db);
 database.Initialize();
 
-var bot = new Bot(config["token"], database);
+var bot = new Bot(token, database);
 bot.Run();

@@ -16,6 +16,7 @@
   <ItemGroup>
     <None Update="schema.sql" CopyToOutputDirectory="PreserveNewest" />
     <None Update="config.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update=".env" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
