@@ -141,6 +141,8 @@ public class Bot
             return;
         }
 
+        ShuffleOptions(questions);
+
         _sessions[chatId] = new Session
         {
             UserId = _database.GetUserId(telegramId, name),
@@ -151,6 +153,16 @@ public class Bot
         };
 
         SendQuestion(chatId, _sessions[chatId]);
+    }
+
+    private static void ShuffleOptions(List<Question> questions)
+    {
+        foreach (var question in questions)
+        {
+            var correct = question.Options[question.Correct - 1];
+            question.Options = question.Options.OrderBy(_ => Random.Shared.Next()).ToArray();
+            question.Correct = Array.IndexOf(question.Options, correct) + 1;
+        }
     }
 
     private void SendQuestion(long chatId, Session session, int messageId = 0)
